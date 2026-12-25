@@ -50,11 +50,10 @@
       const user = data?.session?.user;
       const status = document.getElementById("admin-status");
 
-      if (!user || user.email !== ADMIN_EMAIL) {
-        status.textContent = "Ruxsat yo‘q! Avval ilovaga admin emailingiz bilan kiring.";
-        status.style.color = "var(--rose)";
-        return;
-      }
+     if (!user || user.email !== ADMIN_EMAIL) {
+  window.location.replace("index.html");
+  return;
+}
 
       status.classList.add("hidden");
       document.getElementById("admin-content").classList.remove("hidden");
