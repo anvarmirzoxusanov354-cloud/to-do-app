@@ -8,37 +8,93 @@
   <link rel="stylesheet" href="css/variables.css" />
   <link rel="stylesheet" href="css/layout.css" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body { padding: 24px; max-width: 1100px; margin: 0 auto; }
+    .admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+    .admin-header h1 { color: var(--accent, #e8b86d); margin: 0; font-size: 1.6rem; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 24px; }
+    .stat-card { background: var(--card, rgba(255,255,255,0.04)); border: 1px solid var(--card-border, rgba(255,255,255,0.1)); border-radius: 14px; padding: 18px; }
+    .stat-card span { color: var(--muted, #9ca3af); font-size: 0.85rem; display: block; margin-bottom: 6px; }
+    .stat-card strong { font-size: 1.8rem; }
+    .table-wrap { background: var(--card, rgba(255,255,255,0.04)); border: 1px solid var(--card-border, rgba(255,255,255,0.1)); border-radius: 14px; padding: 18px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 650px; }
+    th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--card-border, rgba(255,255,255,0.08)); font-size: 0.9rem; }
+    th { color: var(--muted, #9ca3af); font-weight: 500; }
+    .user-link { color: var(--accent, #e8b86d); font-weight: 600; cursor: pointer; background: none; border: none; padding: 0; font-size: 0.95rem; text-align: left; }
+    .user-link:hover { text-decoration: underline; }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn-sm { padding: 6px 10px; border-radius: 999px; border: 1px solid var(--card-border, rgba(255,255,255,0.15)); background: rgba(255,255,255,0.05); color: inherit; cursor: pointer; font-size: 0.8rem; }
+    .btn-sm:hover { background: rgba(255,255,255,0.12); }
+    .btn-danger { color: #fb7185; border-color: rgba(251,113,133,0.4); }
+    .btn-ok { color: #34d399; border-color: rgba(52,211,153,0.4); }
+    .detail-list { display: grid; gap: 8px; margin-top: 12px; }
+    .detail-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,0.03); border: 1px solid var(--card-border, rgba(255,255,255,0.08)); font-size: 0.9rem; }
+    .hidden { display: none !important; }
+  </style>
 </head>
-<body style="padding:24px;max-width:1100px;margin:0 auto">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:10px">
-    <h1 style="color:var(--accent)">Eslatma — Admin Panel</h1>
-    <a href="index.html" class="pill" style="text-decoration:none">← Ilovaga qaytish</a>
-  </div>
-
-  <div id="admin-content" class="hidden">
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px">
-      <div class="card"><div style="color:var(--muted)">Jami foydalanuvchilar</div><h2 id="a-users">0</h2></div>
-      <div class="card"><div style="color:var(--muted)">Jami vazifalar</div><h2 id="a-tasks">0</h2></div>
-      <div class="card"><div style="color:var(--muted)">Jami odatlar</div><h2 id="a-habits">0</h2></div>
-      <div class="card"><div style="color:var(--muted)">Bloklanganlar</div><h2 id="a-blocked" style="color:var(--rose)">0</h2></div>
+<body>
+  <!-- ASOSIY ADMIN PANEL -->
+  <div id="admin-main">
+    <div class="admin-header">
+      <h1>Eslatma — Admin Panel</h1>
+      <button class="btn-sm" onclick="window.location.href='index.html'">← Ilovaga qaytish</button>
     </div>
 
-    <div class="card">
-      <h3 style="margin-bottom:12px">Foydalanuvchilar boshqaruvi</h3>
-      <div style="overflow-x:auto">
-        <table style="width:100%;border-collapse:collapse;font-size:0.88rem">
-          <thead>
-            <tr style="border-bottom:1px solid var(--line);text-align:left;color:var(--muted)">
-              <th style="padding:8px">Foydalanuvchi</th>
-              <th style="padding:8px">Tug‘ilgan sana / Jins / Til</th>
-              <th style="padding:8px">Vazifa / Odat</th>
-              <th style="padding:8px">Holati</th>
-              <th style="padding:8px">Boshqarish</th>
-            </tr>
-          </thead>
-          <tbody id="a-table"></tbody>
-        </table>
-      </div>
+    <div class="stats-grid">
+      <div class="stat-card"><span>Jami foydalanuvchilar</span><strong id="m-users">0</strong></div>
+      <div class="stat-card"><span>Jami vazifalar</span><strong id="m-tasks">0</strong></div>
+      <div class="stat-card"><span>Jami odatlar</span><strong id="m-habits">0</strong></div>
+      <div class="stat-card"><span>Bloklanganlar</span><strong id="m-blocked" style="color:#fb7185">0</strong></div>
+    </div>
+
+    <div class="table-wrap">
+      <h3 style="margin:0 0 12px 0">Foydalanuvchilar boshqaruvi</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Foydalanuvchi</th>
+            <th>Tug‘ilgan sana / Jins / Til</th>
+            <th>Vazifa / Odat</th>
+            <th>Oxirgi kirish</th>
+            <th>Holati</th>
+            <th>Boshqarish</th>
+          </tr>
+        </thead>
+        <tbody id="users-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- FOYDALANUVCHI TAFSILOTLARI SAHIFASI -->
+  <div id="user-detail" class="hidden">
+    <div class="admin-header">
+      <h1 id="d-name">Foydalanuvchi</h1>
+      <button class="btn-sm" onclick="Admin.backToList()">← Admin panelga qaytish</button>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card"><span>Jami topshiriq</span><strong id="d-total-tasks">0</strong></div>
+      <div class="stat-card"><span>Bajarilgan</span><strong id="d-done-tasks" style="color:#34d399">0</strong></div>
+      <div class="stat-card"><span>Bajarilmagan</span><strong id="d-pending-tasks" style="color:#fb7185">0</strong></div>
+      <div class="stat-card"><span>Odatlar soni</span><strong id="d-total-habits">0</strong></div>
+    </div>
+
+    <div class="table-wrap" style="margin-bottom:18px">
+      <p style="margin:0;color:var(--muted,#9ca3af)">
+        <strong>Oxirgi marta kirgan:</strong> <span id="d-last-seen">—</span> &nbsp;|&nbsp;
+        <strong>Tug‘ilgan sana:</strong> <span id="d-bday">—</span> &nbsp;|&nbsp;
+        <strong>Jins:</strong> <span id="d-gender">—</span>
+      </p>
+    </div>
+
+    <div class="table-wrap" style="margin-bottom:18px">
+      <h3 style="margin:0">Vazifalar ro‘yxati</h3>
+      <div id="d-tasks-list" class="detail-list"></div>
+    </div>
+
+    <div class="table-wrap">
+      <h3 style="margin:0">Odatlar ro‘yxati</h3>
+      <div id="d-habits-list" class="detail-list"></div>
     </div>
   </div>
 
@@ -46,74 +102,150 @@
   <script>
     const ADMIN_EMAIL = "anvarmirzoxusanov354@gmail.com";
 
-    async function blockUser(id, hours) {
-      const until = hours > 0 ? new Date(Date.now() + hours * 3600 * 1000).toISOString() : null;
-      const reason = hours > 0 ? `Profilingiz ${hours} soatga bloklandi.` : "";
-      const { error } = await db.from("profiles").update({ blocked_until: until, block_reason: reason }).eq("id", id);
-      if (error) return alert(error.message);
-      alert(hours > 0 ? `Foydalanuvchi ${hours} soatga bloklandi!` : "Blokdan chiqarildi!");
-      loadAdmin();
-    }
+    const Admin = {
+      profiles: [],
+      tasks: [],
+      habits: [],
 
-    async function deleteUser(id, name) {
-      if (!confirm(`${name} profilini va barcha ma’lumotlarini o‘chirib tashlaysizmi?`)) return;
-      await db.from("tasks").delete().eq("user_id", id);
-      await db.from("habits").delete().eq("user_id", id);
-      await db.from("profiles").delete().eq("id", id);
-      alert("Foydalanuvchi ma’lumotlari o‘chirildi!");
-      loadAdmin();
-    }
+      async init() {
+        const { data: { user } } = await sb.auth.getUser();
+        if (!user || user.email !== ADMIN_EMAIL) {
+          window.location.replace("index.html");
+          return;
+        }
+        await this.load();
+      },
 
-    async function loadAdmin() {
-      const { data } = await db.auth.getSession();
-      const user = data?.session?.user;
-      if (!user || user.email !== ADMIN_EMAIL) {
-        window.location.replace("index.html");
-        return;
+      async load() {
+        const [pRes, tRes, hRes] = await Promise.all([
+          sb.from("profiles").select("*"),
+          sb.from("tasks").select("*"),
+          sb.from("habits").select("*")
+        ]);
+        this.profiles = pRes.data || [];
+        this.tasks = tRes.data || [];
+        this.habits = hRes.data || [];
+        this.renderMain();
+      },
+
+      formatDate(iso) {
+        if (!iso) return "Ma’lumot yo‘q";
+        return new Date(iso).toLocaleString();
+      },
+
+      isBlocked(p) {
+        return p.blocked_until && new Date(p.blocked_until) > new Date();
+      },
+
+      renderMain() {
+        const blockedCount = this.profiles.filter(p => this.isBlocked(p)).length;
+        document.getElementById("m-users").textContent = this.profiles.length;
+        document.getElementById("m-tasks").textContent = this.tasks.length;
+        document.getElementById("m-habits").textContent = this.habits.length;
+        document.getElementById("m-blocked").textContent = blockedCount;
+
+        document.getElementById("users-tbody").innerHTML = this.profiles.map(p => {
+          const uTasks = this.tasks.filter(t => t.user_id === p.id).length;
+          const uHabits = this.habits.filter(h => h.user_id === p.id).length;
+          const blocked = this.isBlocked(p);
+          const fullName = `${p.first_name || ""} ${p.last_name || ""}`.trim() || "Nomsiz";
+          const statusHtml = blocked
+            ? `<span style="color:#fb7185">Blok (${new Date(p.blocked_until).toLocaleString()})</span>`
+            : `<span style="color:#34d399">✅ Faol</span>`;
+
+          return `
+            <tr>
+              <td><button class="user-link" onclick="Admin.openUser('${p.id}')">${fullName}</button></td>
+              <td>${p.birth_date || "—"} / ${p.gender || "—"} / ${(p.lang || "uz").toUpperCase()}</td>
+              <td>${uTasks} / ${uHabits}</td>
+              <td>${this.formatDate(p.last_seen)}</td>
+              <td>${statusHtml}</td>
+              <td>
+                <div class="actions">
+                  ${blocked
+                    ? `<button class="btn-sm btn-ok" onclick="Admin.unblock('${p.id}')">Ochish</button>`
+                    : `<button class="btn-sm" onclick="Admin.block('${p.id}', 1)">1s</button>
+                       <button class="btn-sm" onclick="Admin.block('${p.id}', 12)">12s</button>
+                       <button class="btn-sm" onclick="Admin.block('${p.id}', 24)">24s</button>`
+                  }
+                  <button class="btn-sm btn-danger" onclick="Admin.removeUser('${p.id}')">O‘chirish</button>
+                </div>
+              </td>
+            </tr>`;
+        }).join("");
+      },
+
+      openUser(userId) {
+        const p = this.profiles.find(x => x.id === userId);
+        if (!p) return;
+
+        const uTasks = this.tasks.filter(t => t.user_id === userId);
+        const uHabits = this.habits.filter(h => h.user_id === userId);
+        const doneCount = uTasks.filter(t => t.done).length;
+        const pendingCount = uTasks.length - doneCount;
+
+        document.getElementById("d-name").textContent = `${p.first_name || ""} ${p.last_name || ""}`.trim() || "Foydalanuvchi";
+        document.getElementById("d-total-tasks").textContent = uTasks.length;
+        document.getElementById("d-done-tasks").textContent = doneCount;
+        document.getElementById("d-pending-tasks").textContent = pendingCount;
+        document.getElementById("d-total-habits").textContent = uHabits.length;
+
+        document.getElementById("d-last-seen").textContent = this.formatDate(p.last_seen);
+        document.getElementById("d-bday").textContent = p.birth_date || "—";
+        document.getElementById("d-gender").textContent = p.gender || "—";
+
+        document.getElementById("d-tasks-list").innerHTML = uTasks.length
+          ? uTasks.map(t => `
+              <div class="detail-item">
+                <span>${t.done ? "✅" : "⏳"} ${t.text}</span>
+                <span style="color:var(--muted,#9ca3af);font-size:0.8rem">${t.done ? "Bajarilgan" : "Bajarilmagan"}</span>
+              </div>`).join("")
+          : `<p style="color:var(--muted,#9ca3af);margin:8px 0 0">Vazifa yo‘q</p>`;
+
+        document.getElementById("d-habits-list").innerHTML = uHabits.length
+          ? uHabits.map(h => `
+              <div class="detail-item">
+                <span>🔥 ${h.title}</span>
+                <span style="color:var(--muted,#9ca3af);font-size:0.8rem">Streak: ${h.streak || 0}</span>
+              </div>`).join("")
+          : `<p style="color:var(--muted,#9ca3af);margin:8px 0 0">Odat yo‘q</p>`;
+
+        document.getElementById("admin-main").classList.add("hidden");
+        document.getElementById("user-detail").classList.remove("hidden");
+      },
+
+      backToList() {
+        document.getElementById("user-detail").classList.add("hidden");
+        document.getElementById("admin-main").classList.remove("hidden");
+      },
+
+      async block(userId, hours) {
+        const reason = prompt(`Bloklash sababini yozing (${hours} soat):`, "Qoidabuzarlik");
+        if (reason === null) return;
+        const until = new Date(Date.now() + hours * 3600 * 1000).toISOString();
+        const { error } = await sb.from("profiles").update({ blocked_until: until, block_reason: reason }).eq("id", userId);
+        if (error) return alert(error.message);
+        await this.load();
+      },
+
+      async unblock(userId) {
+        const { error } = await sb.from("profiles").update({ blocked_until: null, block_reason: null }).eq("id", userId);
+        if (error) return alert(error.message);
+        await this.load();
+      },
+
+      async removeUser(userId) {
+        if (!confirm("Rostdan ham bu foydalanuvchi va uning barcha ma’lumotlarini o‘chirmoqchimisiz?")) return;
+        await Promise.all([
+          sb.from("tasks").delete().eq("user_id", userId),
+          sb.from("habits").delete().eq("user_id", userId),
+          sb.from("profiles").delete().eq("id", userId)
+        ]);
+        await this.load();
       }
+    };
 
-      document.getElementById("admin-content").classList.remove("hidden");
-      const [profiles, tasks, habits] = await Promise.all([
-        db.from("profiles").select("*").order("created_at", { ascending: false }),
-        db.from("tasks").select("id,user_id"),
-        db.from("habits").select("id,user_id")
-      ]);
-
-      const users = profiles.data || [];
-      const allTasks = tasks.data || [];
-      const allHabits = habits.data || [];
-      const now = Date.now();
-      const blockedCount = users.filter((u) => u.blocked_until && new Date(u.blocked_until).getTime() > now).length;
-
-      document.getElementById("a-users").textContent = users.length;
-      document.getElementById("a-tasks").textContent = allTasks.length;
-      document.getElementById("a-habits").textContent = allHabits.length;
-      document.getElementById("a-blocked").textContent = blockedCount;
-
-      document.getElementById("a-table").innerHTML = users.map((u) => {
-        const tCount = allTasks.filter((t) => t.user_id === u.id).length;
-        const hCount = allHabits.filter((h) => h.user_id === u.id).length;
-        const isBlocked = u.blocked_until && new Date(u.blocked_until).getTime() > now;
-        const statusText = isBlocked ? `⛔ ${new Date(u.blocked_until).toLocaleString()} gacha` : "✅ Faol";
-        const fullName = `${u.first_name || ""} ${u.last_name || ""}`.trim();
-        return `
-          <tr style="border-bottom:1px solid var(--line)">
-            <td style="padding:8px"><strong>${fullName}</strong></td>
-            <td style="padding:8px">${u.birth_date || "—"} / ${u.gender || "—"} / ${(u.language || "uz").toUpperCase()}</td>
-            <td style="padding:8px">${tCount} / ${hCount}</td>
-            <td style="padding:8px;color:${isBlocked ? "var(--rose)" : "var(--mint)"}">${statusText}</td>
-            <td style="padding:8px;display:flex;gap:4px;flex-wrap:wrap">
-              <button class="pill" onclick="blockUser('${u.id}', 1)">1s</button>
-              <button class="pill" onclick="blockUser('${u.id}', 12)">12s</button>
-              <button class="pill" onclick="blockUser('${u.id}', 24)">24s</button>
-              ${isBlocked ? `<button class="pill active" onclick="blockUser('${u.id}', 0)">Ochish</button>` : ""}
-              <button class="pill" style="color:var(--rose)" onclick="deleteUser('${u.id}', '${fullName.replace(/'/g, "")}')">O‘chirish</button>
-            </td>
-          </tr>`;
-      }).join("");
-    }
-
-    loadAdmin();
+    window.addEventListener("DOMContentLoaded", () => Admin.init());
   </script>
 </body>
 </html>

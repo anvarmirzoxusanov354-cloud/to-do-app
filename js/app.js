@@ -56,6 +56,9 @@ window.App = {
       }
     }
 
+    // Oxirgi kirgan vaqtni bazada yangilash
+    sb.from("profiles").update({ last_seen: new Date().toISOString() }).eq("id", AuthModule.user.id).then(() => {});
+
     authEl.classList.add("hidden"); setupEl.classList.add("hidden"); appEl.classList.remove("hidden");
     await Promise.all([TasksModule.load(), CalendarModule.loadBirthdays(), HabitsModule.load()]);
     this.setLang(localStorage.getItem("eslatma_lang") || "uz");
