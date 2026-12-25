@@ -1,0 +1,9 @@
+window.APP_CONFIG = {
+  SUPABASE_URL: "https://evybzkkfbavyutjbzhdm.supabase.co",
+  SUPABASE_KEY: "sb_publishable_bY1PHiDaPYIHfwVZy-yNpA_H2uor9GO"
+};
+
+window.db = supabase.createClient(
+  window.APP_CONFIG.SUPABASE_URL,
+  window.APP_CONFIG.SUPABASE_KEY
+);
