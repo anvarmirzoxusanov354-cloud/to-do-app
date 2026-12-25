@@ -5,7 +5,13 @@ window.APP_CONFIG = {
 
 window.db = supabase.createClient(
   window.APP_CONFIG.SUPABASE_URL,
-  window.APP_CONFIG.SUPABASE_KEY
+  window.APP_CONFIG.SUPABASE_KEY,
+  {
+    auth: {
+      storage: window.sessionStorage,
+      persistSession: true
+    }
+  }
 );
 
 window.sb = window.db;
