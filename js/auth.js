@@ -15,7 +15,10 @@ window.AuthModule = {
   async signInGoogle() {
     await db.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: window.location.origin + window.location.pathname }
+      options: {
+        redirectTo: window.location.origin + window.location.pathname,
+        queryParams: { prompt: "select_account" }
+      }
     });
   },
 
