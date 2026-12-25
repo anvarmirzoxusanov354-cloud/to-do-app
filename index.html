@@ -17,6 +17,9 @@
       --accent-deep: #c4893a;
       --mint: #8fcdb2;
       --rose: #e7a3a8;
+      --high: #e7a3a8;
+      --mid: #e8b86d;
+      --low: #8fcdb2;
       --line: rgba(255, 255, 255, 0.06);
       --shadow: 0 24px 60px rgba(0, 0, 0, 0.38);
       --radius: 22px;
@@ -80,16 +83,25 @@
     .progress-top {
       display: flex;
       justify-content: space-between;
+      align-items: baseline;
       gap: 12px;
       font-size: 0.92rem;
       color: var(--soft);
-      margin-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    #percent {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--text);
     }
 
     .bar {
-      height: 8px;
+      height: 14px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
       overflow: hidden;
     }
 
@@ -98,8 +110,15 @@
       height: 100%;
       width: 0%;
       border-radius: inherit;
-      background: linear-gradient(90deg, var(--accent), var(--mint));
-      transition: width 0.35s ease;
+      background: linear-gradient(90deg, #c4893a, #e8b86d 45%, #8fcdb2);
+      box-shadow: 0 0 16px rgba(232, 184, 109, 0.45);
+      transition: width 0.4s ease;
+    }
+
+    .progress-caption {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 0.86rem;
     }
 
     .composer,
@@ -113,9 +132,56 @@
 
     .composer {
       display: flex;
+      flex-direction: column;
       gap: 10px;
       padding: 12px;
       margin-bottom: 16px;
+    }
+
+    .composer-main {
+      display: flex;
+      gap: 10px;
+    }
+
+    .priorities {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .prio-label {
+      color: var(--muted);
+      font-size: 0.86rem;
+      margin-right: 2px;
+    }
+
+    .prio {
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 0.86rem;
+      font-weight: 650;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      border: 1px solid transparent;
+    }
+
+    .prio.high.active {
+      color: #3a1618;
+      background: var(--high);
+      border-color: var(--high);
+    }
+
+    .prio.mid.active {
+      color: #2a1c0a;
+      background: var(--mid);
+      border-color: var(--mid);
+    }
+
+    .prio.low.active {
+      color: #10241b;
+      background: var(--low);
+      border-color: var(--low);
     }
 
     input[type="text"] {
@@ -172,6 +238,7 @@
       border-radius: 999px;
       padding: 10px 8px;
       border: 1px solid transparent;
+      font-size: 0.92rem;
     }
 
     .filters button.active {
@@ -234,12 +301,65 @@
       opacity: 1;
     }
 
-    .text {
+    .body {
       flex: 1;
       min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .text {
       font-size: 1.02rem;
       line-height: 1.4;
       word-break: break-word;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 3px 9px 3px 7px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .badge i {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: block;
+    }
+
+    .badge.high {
+      color: #f3c7cb;
+    }
+
+    .badge.high i {
+      background: var(--high);
+      box-shadow: 0 0 8px var(--high);
+    }
+
+    .badge.mid {
+      color: #f0d7ad;
+    }
+
+    .badge.mid i {
+      background: var(--mid);
+      box-shadow: 0 0 8px var(--mid);
+    }
+
+    .badge.low {
+      color: #c7eadb;
+    }
+
+    .badge.low i {
+      background: var(--low);
+      box-shadow: 0 0 8px var(--low);
     }
 
     li.done .text {
@@ -298,12 +418,17 @@
         padding: 18px 12px 36px;
       }
 
-      .composer {
+      .composer-main {
         flex-direction: column;
       }
 
       .add {
         height: 48px;
+      }
+
+      .filters button {
+        font-size: 0.82rem;
+        padding: 10px 4px;
       }
 
       li {
@@ -323,19 +448,28 @@
           <span id="summary">Hali vazifa yo‘q</span>
           <span id="percent">0%</span>
         </div>
-        <div class="bar"><span id="bar"></span></div>
+        <div class="bar" id="bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Bajarilgan vazifalar foizi"><span id="bar"></span></div>
+        <p class="progress-caption" id="progress-caption">Hali hech qanday vazifa bajarilmagan</p>
       </div>
     </header>
 
     <form class="composer" id="form">
-      <input id="input" type="text" maxlength="160" placeholder="Yangi vazifa yozing..." autocomplete="off" />
-      <button class="add" type="submit">Qo‘shish</button>
+      <div class="composer-main">
+        <input id="input" type="text" maxlength="160" placeholder="Yangi vazifa yozing..." autocomplete="off" />
+        <button class="add" type="submit">Qo‘shish</button>
+      </div>
+      <div class="priorities" role="radiogroup" aria-label="Muhimlik darajasi">
+        <span class="prio-label">Muhimlik</span>
+        <button type="button" class="prio high" role="radio" data-priority="high" aria-checked="false">Yuqori</button>
+        <button type="button" class="prio mid active" role="radio" data-priority="mid" aria-checked="true">O‘rta</button>
+        <button type="button" class="prio low" role="radio" data-priority="low" aria-checked="false">Past</button>
+      </div>
     </form>
 
     <div class="filters" role="tablist">
-      <button type="button" class="active" data-filter="all">Hammasi</button>
-      <button type="button" data-filter="active">Faol</button>
-      <button type="button" data-filter="done">Bajarilgan</button>
+      <button type="button" class="active" data-filter="all">Barchasi</button>
+      <button type="button" data-filter="active">Bajarilmaganlar</button>
+      <button type="button" data-filter="done">Bajarilganlar</button>
     </div>
 
     <section class="list-wrap">
@@ -359,11 +493,21 @@
     const summary = document.getElementById("summary");
     const percent = document.getElementById("percent");
     const bar = document.getElementById("bar");
+    const barTrack = document.getElementById("bar-track");
+    const progressCaption = document.getElementById("progress-caption");
     const clearBtn = document.getElementById("clear");
     const today = document.getElementById("today");
+    const priorityButtons = document.querySelectorAll(".prio");
+
+    const PRIORITY = {
+      high: "Yuqori",
+      mid: "O‘rta",
+      low: "Past"
+    };
 
     let tasks = load();
     let filter = "all";
+    let priority = "mid";
 
     const months = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
     const weekdays = ["yakshanba", "dushanba", "seshanba", "chorshanba", "payshanba", "juma", "shanba"];
@@ -378,7 +522,8 @@
         return parsed.filter((item) => item && typeof item.text === "string").map((item) => ({
           id: String(item.id || crypto.randomUUID()),
           text: item.text,
-          done: Boolean(item.done)
+          done: Boolean(item.done),
+          priority: PRIORITY[item.priority] ? item.priority : "mid"
         }));
       } catch {
         return [];
@@ -412,9 +557,22 @@
         check.innerHTML = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.2 8.2 6.4 11.4 12.8 4.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
         check.addEventListener("click", () => toggle(task.id));
 
+        const body = document.createElement("div");
+        body.className = "body";
+
         const text = document.createElement("p");
         text.className = "text";
         text.textContent = task.text;
+
+        const level = PRIORITY[task.priority] ? task.priority : "mid";
+        const badge = document.createElement("span");
+        badge.className = `badge ${level}`;
+        const dot = document.createElement("i");
+        const label = document.createElement("span");
+        label.textContent = PRIORITY[level];
+        badge.append(dot, label);
+
+        body.append(text, badge);
 
         const remove = document.createElement("button");
         remove.className = "remove";
@@ -423,7 +581,7 @@
         remove.textContent = "×";
         remove.addEventListener("click", () => removeTask(task.id));
 
-        li.append(check, text, remove);
+        li.append(check, body, remove);
         listEl.append(li);
       });
 
@@ -443,6 +601,10 @@
 
       percent.textContent = `${ratio}%`;
       bar.style.width = `${ratio}%`;
+      barTrack.setAttribute("aria-valuenow", String(ratio));
+      progressCaption.textContent = tasks.length
+        ? `${done} tadan ${tasks.length} tasi bajarildi`
+        : "Hali hech qanday vazifa bajarilmagan";
       clearBtn.classList.toggle("visible", done > 0);
 
       const showEmpty = visible.length === 0;
@@ -451,7 +613,7 @@
         if (tasks.length === 0) {
           emptyText.textContent = "Birinchi vazifangizni qo‘shing.";
         } else if (filter === "active") {
-          emptyText.textContent = "Faol vazifa qolmadi.";
+          emptyText.textContent = "Bajarilmagan vazifa qolmadi.";
         } else {
           emptyText.textContent = "Hali bajarilgan vazifa yo‘q.";
         }
@@ -461,7 +623,7 @@
     function addTask(text) {
       const value = text.trim();
       if (!value) return;
-      tasks.unshift({ id: crypto.randomUUID(), text: value, done: false });
+      tasks.unshift({ id: crypto.randomUUID(), text: value, done: false, priority });
       save();
       render();
     }
@@ -483,6 +645,17 @@
       addTask(input.value);
       input.value = "";
       input.focus();
+    });
+
+    priorityButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        priority = button.dataset.priority;
+        priorityButtons.forEach((item) => {
+          const selected = item === button;
+          item.classList.toggle("active", selected);
+          item.setAttribute("aria-checked", selected ? "true" : "false");
+        });
+      });
     });
 
     document.querySelectorAll(".filters button").forEach((button) => {
