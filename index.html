@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kunlik vazifalar</title>
+  <style>
+    :root {
+      --bg: #0e1117;
+      --bg-glow: #1a1430;
+      --card: rgba(28, 32, 44, 0.82);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --text: #f4f1ea;
+      --muted: #a8a29a;
+      --soft: #d6d3cd;
+      --accent: #e8b86d;
+      --accent-deep: #c4893a;
+      --mint: #8fcdb2;
+      --rose: #e7a3a8;
+      --line: rgba(255, 255, 255, 0.06);
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.38);
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Segoe UI", "Trebuchet MS", system-ui, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(900px 480px at 12% -10%, rgba(232, 184, 109, 0.18), transparent 55%),
+        radial-gradient(700px 420px at 100% 0%, rgba(143, 205, 178, 0.12), transparent 50%),
+        linear-gradient(180deg, var(--bg-glow), var(--bg) 42%);
+      padding: 28px 16px 48px;
+    }
+
+    .app {
+      width: min(640px, 100%);
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 22px;
+    }
+
+    .eyebrow {
+      color: var(--accent);
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    h1 {
+      margin-top: 8px;
+      font-size: clamp(1.9rem, 6vw, 2.6rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+
+    .date {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .progress {
+      margin-top: 18px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.92rem;
+      color: var(--soft);
+      margin-bottom: 10px;
+    }
+
+    .bar {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .bar span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--accent), var(--mint));
+      transition: width 0.35s ease;
+    }
+
+    .composer,
+    .list-wrap {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+    }
+
+    .composer {
+      display: flex;
+      gap: 10px;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      outline: none;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 14px 16px;
+      font: inherit;
+      font-size: 1rem;
+    }
+
+    input::placeholder {
+      color: #8c867c;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: 0;
+    }
+
+    .add {
+      background: linear-gradient(180deg, #f0c98a, var(--accent-deep));
+      color: #2a1c0a;
+      font-weight: 700;
+      border-radius: 14px;
+      padding: 0 18px;
+      min-width: 96px;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .add:hover {
+      filter: brightness(1.05);
+    }
+
+    .add:active {
+      transform: scale(0.97);
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      margin: 0 4px 14px;
+    }
+
+    .filters button {
+      flex: 1;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 10px 8px;
+      border: 1px solid transparent;
+    }
+
+    .filters button.active {
+      color: var(--text);
+      background: rgba(232, 184, 109, 0.14);
+      border-color: rgba(232, 184, 109, 0.28);
+    }
+
+    .list-wrap {
+      padding: 8px;
+      min-height: 180px;
+    }
+
+    ul {
+      list-style: none;
+    }
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 10px;
+      border-radius: 16px;
+      animation: rise 0.28s ease;
+    }
+
+    li + li {
+      border-top: 1px solid var(--line);
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .check {
+      width: 26px;
+      height: 26px;
+      flex: 0 0 26px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(232, 184, 109, 0.7);
+      background: transparent;
+      color: #2a1c0a;
+      display: grid;
+      place-items: center;
+    }
+
+    li.done .check {
+      background: var(--mint);
+      border-color: var(--mint);
+    }
+
+    .check svg {
+      opacity: 0;
+      width: 14px;
+      height: 14px;
+    }
+
+    li.done .check svg {
+      opacity: 1;
+    }
+
+    .text {
+      flex: 1;
+      min-width: 0;
+      font-size: 1.02rem;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    li.done .text {
+      color: #c8c2b8;
+      text-decoration: line-through;
+      text-decoration-color: rgba(232, 184, 109, 0.8);
+      text-decoration-thickness: 2px;
+    }
+
+    .remove {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: rgba(231, 163, 168, 0.1);
+      color: var(--rose);
+      font-size: 1.15rem;
+      flex: 0 0 38px;
+    }
+
+    .remove:hover {
+      background: rgba(231, 163, 168, 0.2);
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 42px 16px 36px;
+    }
+
+    .empty strong {
+      display: block;
+      color: var(--soft);
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+    }
+
+    .clear {
+      display: none;
+      width: 100%;
+      margin-top: 12px;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px;
+    }
+
+    .clear.visible {
+      display: block;
+    }
+
+    .clear:hover {
+      color: var(--rose);
+    }
+
+    @media (max-width: 520px) {
+      body {
+        padding: 18px 12px 36px;
+      }
+
+      .composer {
+        flex-direction: column;
+      }
+
+      .add {
+        height: 48px;
+      }
+
+      li {
+        padding: 14px 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <p class="eyebrow">Bugungi reja</p>
+      <h1>Kunlik vazifalar</h1>
+      <p class="date" id="today"></p>
+      <div class="progress">
+        <div class="progress-top">
+          <span id="summary">Hali vazifa yo‘q</span>
+          <span id="percent">0%</span>
+        </div>
+        <div class="bar"><span id="bar"></span></div>
+      </div>
+    </header>
+
+    <form class="composer" id="form">
+      <input id="input" type="text" maxlength="160" placeholder="Yangi vazifa yozing..." autocomplete="off" />
+      <button class="add" type="submit">Qo‘shish</button>
+    </form>
+
+    <div class="filters" role="tablist">
+      <button type="button" class="active" data-filter="all">Hammasi</button>
+      <button type="button" data-filter="active">Faol</button>
+      <button type="button" data-filter="done">Bajarilgan</button>
+    </div>
+
+    <section class="list-wrap">
+      <ul id="list"></ul>
+      <div class="empty" id="empty" hidden>
+        <strong>Bu yer hozircha bo‘sh</strong>
+        <span id="empty-text">Birinchi vazifangizni qo‘shing.</span>
+      </div>
+    </section>
+
+    <button class="clear" id="clear" type="button">Bajarilganlarni tozalash</button>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "kunlik-vazifalar";
+    const listEl = document.getElementById("list");
+    const form = document.getElementById("form");
+    const input = document.getElementById("input");
+    const empty = document.getElementById("empty");
+    const emptyText = document.getElementById("empty-text");
+    const summary = document.getElementById("summary");
+    const percent = document.getElementById("percent");
+    const bar = document.getElementById("bar");
+    const clearBtn = document.getElementById("clear");
+    const today = document.getElementById("today");
+
+    let tasks = load();
+    let filter = "all";
+
+    const months = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
+    const weekdays = ["yakshanba", "dushanba", "seshanba", "chorshanba", "payshanba", "juma", "shanba"];
+    const now = new Date();
+    today.textContent = `${now.getDate()}- ${months[now.getMonth()]}, ${weekdays[now.getDay()]}`;
+
+    function load() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(parsed)) return [];
+        return parsed.filter((item) => item && typeof item.text === "string").map((item) => ({
+          id: String(item.id || crypto.randomUUID()),
+          text: item.text,
+          done: Boolean(item.done)
+        }));
+      } catch {
+        return [];
+      }
+    }
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+    }
+
+    function remainingCount() {
+      return tasks.filter((task) => !task.done).length;
+    }
+
+    function render() {
+      const visible = tasks.filter((task) => {
+        if (filter === "active") return !task.done;
+        if (filter === "done") return task.done;
+        return true;
+      });
+
+      listEl.innerHTML = "";
+      visible.forEach((task) => {
+        const li = document.createElement("li");
+        li.className = task.done ? "done" : "";
+
+        const check = document.createElement("button");
+        check.className = "check";
+        check.type = "button";
+        check.setAttribute("aria-label", task.done ? "Faol deb belgilash" : "Bajarildi deb belgilash");
+        check.innerHTML = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.2 8.2 6.4 11.4 12.8 4.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        check.addEventListener("click", () => toggle(task.id));
+
+        const text = document.createElement("p");
+        text.className = "text";
+        text.textContent = task.text;
+
+        const remove = document.createElement("button");
+        remove.className = "remove";
+        remove.type = "button";
+        remove.setAttribute("aria-label", "O‘chirish");
+        remove.textContent = "×";
+        remove.addEventListener("click", () => removeTask(task.id));
+
+        li.append(check, text, remove);
+        listEl.append(li);
+      });
+
+      const left = remainingCount();
+      const done = tasks.length - left;
+      const ratio = tasks.length ? Math.round((done / tasks.length) * 100) : 0;
+
+      if (tasks.length === 0) {
+        summary.textContent = "Hali vazifa yo‘q";
+      } else if (left === 0) {
+        summary.textContent = "Barcha vazifalar bajarildi";
+      } else if (left === 1) {
+        summary.textContent = "1 ta vazifa qoldi";
+      } else {
+        summary.textContent = `${left} ta vazifa qoldi`;
+      }
+
+      percent.textContent = `${ratio}%`;
+      bar.style.width = `${ratio}%`;
+      clearBtn.classList.toggle("visible", done > 0);
+
+      const showEmpty = visible.length === 0;
+      empty.hidden = !showEmpty;
+      if (showEmpty) {
+        if (tasks.length === 0) {
+          emptyText.textContent = "Birinchi vazifangizni qo‘shing.";
+        } else if (filter === "active") {
+          emptyText.textContent = "Faol vazifa qolmadi.";
+        } else {
+          emptyText.textContent = "Hali bajarilgan vazifa yo‘q.";
+        }
+      }
+    }
+
+    function addTask(text) {
+      const value = text.trim();
+      if (!value) return;
+      tasks.unshift({ id: crypto.randomUUID(), text: value, done: false });
+      save();
+      render();
+    }
+
+    function toggle(id) {
+      tasks = tasks.map((task) => task.id === id ? { ...task, done: !task.done } : task);
+      save();
+      render();
+    }
+
+    function removeTask(id) {
+      tasks = tasks.filter((task) => task.id !== id);
+      save();
+      render();
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      addTask(input.value);
+      input.value = "";
+      input.focus();
+    });
+
+    document.querySelectorAll(".filters button").forEach((button) => {
+      button.addEventListener("click", () => {
+        filter = button.dataset.filter;
+        document.querySelectorAll(".filters button").forEach((item) => {
+          item.classList.toggle("active", item === button);
+        });
+        render();
+      });
+    });
+
+    clearBtn.addEventListener("click", () => {
+      tasks = tasks.filter((task) => !task.done);
+      save();
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
