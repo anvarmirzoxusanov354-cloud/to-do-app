@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eslatma — Admin Panel</title>
+  <link rel="icon" href="assets/logo_image.png" />
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body style="padding:24px;max-width:960px;margin:0 auto">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+    <h1 style="color:var(--accent)">Eslatma — Admin Panel</h1>
+    <a href="index.html" class="pill" style="text-decoration:none">← Ilovaga qaytish</a>
+  </div>
+
+  <div id="admin-status" class="card" style="margin-bottom:16px">Tekshirilmoqda...</div>
+
+  <div id="admin-content" class="hidden">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px">
+      <div class="card"><div style="color:var(--muted)">Jami foydalanuvchilar</div><h2 id="a-users">0</h2></div>
+      <div class="card"><div style="color:var(--muted)">Jami vazifalar</div><h2 id="a-tasks">0</h2></div>
+      <div class="card"><div style="color:var(--muted)">Jami odatlar</div><h2 id="a-habits">0</h2></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:12px">Foydalanuvchilar ro‘yxati</h3>
+      <div style="overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;font-size:0.9rem">
+          <thead>
+            <tr style="border-bottom:1px solid var(--line);text-align:left;color:var(--muted)">
+              <th style="padding:8px">Ism Familiya</th>
+              <th style="padding:8px">Tug‘ilgan sana</th>
+              <th style="padding:8px">Jins</th>
+              <th style="padding:8px">Til</th>
+            </tr>
+          </thead>
+          <tbody id="a-table"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script>
+    const ADMIN_EMAIL = "anvarmirzoxusanov354@gmail.com";
+    (async () => {
+      const { data } = await db.auth.getSession();
+      const user = data?.session?.user;
+      const status = document.getElementById("admin-status");
+
+      if (!user || user.email !== ADMIN_EMAIL) {
+        status.textContent = "Ruxsat yo‘q! Avval ilovaga admin emailingiz bilan kiring.";
+        status.style.color = "var(--rose)";
+        return;
+      }
+
+      status.classList.add("hidden");
+      document.getElementById("admin-content").classList.remove("hidden");
+
+      const [profiles, tasks, habits] = await Promise.all([
+        db.from("profiles").select("*").order("created_at", { ascending: false }),
+        db.from("tasks").select("id"),
+        db.from("habits").select("id")
+      ]);
+
+      const users = profiles.data || [];
+      document.getElementById("a-users").textContent = users.length;
+      document.getElementById("a-tasks").textContent = (tasks.data || []).length;
+      document.getElementById("a-habits").textContent = (habits.data || []).length;
+
+      document.getElementById("a-table").innerHTML = users.map((u) => `
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:8px">${u.first_name || ""} ${u.last_name || ""}</td>
+          <td style="padding:8px">${u.birth_date || "—"}</td>
+          <td style="padding:8px">${u.gender || "—"}</td>
+          <td style="padding:8px">${(u.language || "uz").toUpperCase()}</td>
+        </tr>
+      `).join("");
+    })();
+  </script>
+</body>
+</html>
