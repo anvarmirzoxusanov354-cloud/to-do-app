@@ -119,11 +119,11 @@
           </div>
         </form>
 
-        <div class="pills">
-          <button class="pill active" onclick="TasksModule.filter='all';App.renderTasks()" data-i18n="filter_all">Barchasi</button>
-          <button class="pill" onclick="TasksModule.filter='active';App.renderTasks()" data-i18n="filter_active">Bajarilmagan</button>
-          <button class="pill" onclick="TasksModule.filter='done';App.renderTasks()" data-i18n="filter_done">Bajarilgan</button>
-          <button class="pill" onclick="TasksModule.filter='recurring';App.renderTasks()" data-i18n="filter_recurring">🔁 Takrorlanuvchi</button>
+        <div class="pills" id="filter-pills">
+          <button class="pill active" onclick="TasksModule.filter='all';document.querySelectorAll('#filter-pills .pill').forEach(b=>b.classList.remove('active'));this.classList.add('active');App.renderTasks()" data-i18n="filter_all">Barchasi</button>
+          <button class="pill" onclick="TasksModule.filter='active';document.querySelectorAll('#filter-pills .pill').forEach(b=>b.classList.remove('active'));this.classList.add('active');App.renderTasks()" data-i18n="filter_active">Bajarilmagan</button>
+          <button class="pill" onclick="TasksModule.filter='done';document.querySelectorAll('#filter-pills .pill').forEach(b=>b.classList.remove('active'));this.classList.add('active');App.renderTasks()" data-i18n="filter_done">Bajarilgan</button>
+          <button class="pill" onclick="TasksModule.filter='recurring';document.querySelectorAll('#filter-pills .pill').forEach(b=>b.classList.remove('active'));this.classList.add('active');App.renderTasks()" data-i18n="filter_recurring">🔁 Takrorlanuvchi</button>
         </div>
 
         <div id="task-list"></div>
