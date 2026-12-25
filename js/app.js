@@ -1,3 +1,5 @@
+const ADMIN_EMAIL = "anvarmirzoxusanov354@gmail.com";
+
 window.App = {
   page: "tasks",
 
@@ -41,6 +43,19 @@ window.App = {
       return;
     }
 
+    // Bloklangan foydalanuvchini tekshirish
+    if (AuthModule.profile.blocked_until) {
+      const blockedUntil = new Date(AuthModule.profile.blocked_until);
+      if (blockedUntil > new Date()) {
+        const untilStr = blockedUntil.toLocaleString();
+        const reason = AuthModule.profile.block_reason ? `\nSabab: ${AuthModule.profile.block_reason}` : "";
+        alert(`⛔ Sizning profilingiz ${untilStr} gacha bloklangan.${reason}`);
+        await AuthModule.signOut();
+        authEl.classList.remove("hidden"); setupEl.classList.add("hidden"); appEl.classList.add("hidden");
+        return;
+      }
+    }
+
     authEl.classList.add("hidden"); setupEl.classList.add("hidden"); appEl.classList.remove("hidden");
     await Promise.all([TasksModule.load(), CalendarModule.loadBirthdays(), HabitsModule.load()]);
     this.setLang(localStorage.getItem("eslatma_lang") || "uz");
@@ -66,6 +81,13 @@ window.App = {
     this.applyTranslations();
     document.getElementById("user-name").textContent = `${p.first_name} ${p.last_name || ""}`.trim();
     document.getElementById("greeting-text").textContent = `${t("greeting")}, ${p.first_name}!`;
+
+    // Admin Panel tugmasini faqat egasiga ko‘rsatish
+    const adminBtn = document.getElementById("admin-nav-btn");
+    if (adminBtn) {
+      const isAdmin = AuthModule.user && AuthModule.user.email === ADMIN_EMAIL;
+      adminBtn.classList.toggle("hidden", !isAdmin);
+    }
 
     const av = document.getElementById("user-avatar");
     if (p.avatar_url && (p.avatar_url.startsWith("data:") || p.avatar_url.startsWith("http"))) {
