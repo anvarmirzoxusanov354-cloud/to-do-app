@@ -7,6 +7,7 @@ window.App = {
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
     this.applyTheme(localStorage.getItem("eslatma_theme") || "dark");
     await AuthModule.init();
+    if (window.NotifyModule) await NotifyModule.init();
     this.route();
   },
 
@@ -85,12 +86,12 @@ window.App = {
     document.getElementById("user-name").textContent = `${p.first_name} ${p.last_name || ""}`.trim();
     document.getElementById("greeting-text").textContent = `${t("greeting")}, ${p.first_name}!`;
 
-    // Admin Panel tugmasini faqat egasiga ko‘rsatish
+    // Admin Panel tugmasini faqat egasiga ko‘rsatish (kompyuter + telefon/APK)
     const adminBtn = document.getElementById("admin-nav-btn");
-    if (adminBtn) {
-      const isAdmin = AuthModule.user && AuthModule.user.email === ADMIN_EMAIL;
-      adminBtn.classList.toggle("hidden", !isAdmin);
-    }
+    const adminMobileBtn = document.getElementById("admin-mobile-btn");
+    const isAdmin = AuthModule.user && AuthModule.user.email === ADMIN_EMAIL;
+    if (adminBtn) adminBtn.classList.toggle("hidden", !isAdmin);
+    if (adminMobileBtn) adminMobileBtn.classList.toggle("hidden", !isAdmin);
 
     const av = document.getElementById("user-avatar");
     if (p.avatar_url && (p.avatar_url.startsWith("data:") || p.avatar_url.startsWith("http"))) {
@@ -135,6 +136,9 @@ window.App = {
           <button onclick="TasksModule.remove('${item.id}').then(()=>App.render())" style="color:var(--rose);font-size:1.1rem" title="O‘chirish">✕</button>
         </div>`;
     }).join("") || `<p style="color:var(--muted);padding:16px 0">—</p>`;
+
+    // Android APK bildirishnomalarini yangilash
+    if (window.NotifyModule) NotifyModule.syncTasks(TasksModule.items);
   },
 
   renderRightPanel() {
